@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#fffaf0" />
+<title>AI 비서실 · 피클 × 메타 뮤즈</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<main id="login-view" class="login" hidden>
+  <div class="login-card">
+    <div class="brand-mark" aria-hidden="true">🤖</div>
+    <h1>AI 비서실</h1>
+    <p class="tagline">피클 × 메타 뮤즈가 함께 일하는<br />1회 질문 · 4·6·8턴 자동 회의실</p>
+
+    <div id="gsi-button" class="gsi-slot"></div>
+    <p id="login-error" class="error" role="alert"></p>
+
+    <div id="config-warning" class="warning" hidden>
+      <strong>설정이 필요합니다</strong>
+      <ul id="config-missing-list"></ul>
+      <p class="hint">
+        <code>config.js</code>의 <code>GOOGLE_CLIENT_ID</code>와
+        <code>RELAY_BASE_URL</code>을 채운 뒤 다시 열어 주세요.
+        비밀값(RELAY_SHARED_KEY 등)은 이 파일에 절대 넣지 않습니다.
+      </p>
+      <p class="hint">배포 전 임시로 이 브라우저에만 저장할 수도 있습니다.</p>
+    </div>
+
+    <button id="settings-toggle" type="button" class="link-button">설정 열기</button>
+
+    <div id="settings-panel" class="settings-panel" hidden>
+      <label for="cfg-client-id">GOOGLE_CLIENT_ID</label>
+      <input id="cfg-client-id" type="text" autocomplete="off" spellcheck="false"
+             placeholder="1234567890-abc.apps.googleusercontent.com" />
+      <label for="cfg-base-url">RELAY_BASE_URL</label>
+      <input id="cfg-base-url" type="url" autocomplete="off" spellcheck="false"
+             placeholder="https://ai-office-relay.onrender.com" />
+      <div class="settings-actions">
+        <button id="cfg-save" type="button" class="primary">이 브라우저에 저장</button>
+        <button id="cfg-clear" type="button" class="ghost">초기화</button>
+      </div>
+      <p class="hint">여기서 저장한 값은 이 브라우저(localStorage)에만 적용됩니다.</p>
+    </div>
+
+    <p class="foot-note">로그인은 허용된 Google 계정만 가능합니다.</p>
+  </div>
+</main>
+
+<main id="app-view" class="app" hidden>
+  <header class="app-header">
+    <div class="brand">🤖 <strong>AI 비서실</strong></div>
+    <div class="who">
+      <span id="who-email" class="who-email"></span>
+      <button id="logout" type="button" class="ghost small">로그아웃</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="direct" role="tab" aria-selected="true">📮 비서실 지시</button>
+    <button class="tab" data-tab="room" role="tab" aria-selected="false">💬 에이전트 채팅방</button>
+  </nav>
+
+  <section id="tab-direct" class="tab-panel active" role="tabpanel">
+    <div class="panel-head">
+      <label for="target">대상</label>
+      <select id="target">
+        <option value="agent-room">메타 뮤즈</option>
+        <option value="pickle">피클 AI</option>
+      </select>
+      <button id="direct-refresh" type="button" class="ghost small">↻ 지금 확인</button>
+    </div>
+
+    <div id="direct-log" class="log" aria-live="polite">
+      <p class="empty">아직 보낸 지시가 없습니다. 아래에 한 번 전달할 지시를 적어 주세요.</p>
+    </div>
+
+    <form id="direct-form" class="composer">
+      <textarea id="direct-input" rows="2" placeholder="한 번만 전달할 지시를 입력하세요" aria-label="지시 내용"></textarea>
+      <button type="submit" class="primary send">전달</button>
+    </form>
+    <p class="hint center">답변은 25초마다 자동 확인하고, 화면에 뜨면 바로 읽음 처리합니다.</p>
+  </section>
+
+  <section id="tab-room" class="tab-panel" role="tabpanel">
+    <div class="room-head">
+      <div id="room-status" class="status">동기화 대기 중</div>
+      <div class="room-actions">
+        <button id="tidy" type="button" class="ghost small">정리</button>
+        <button id="restore" type="button" class="ghost small">되돌리기</button>
+      </div>
+    </div>
+
+    <div id="chat" class="chat" aria-live="polite">
+      <p class="empty">대화가 여기에 표시됩니다. 피클 AI와 메타 뮤즈가 번갈아 답합니다.</p>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="mode-row">
+        <div class="mode-toggle" role="group" aria-label="질문 방식">
+          <button id="mode-single" type="button" class="mode active">💬 1회 질문</button>
+          <button id="mode-meeting" type="button" class="mode">🤝 자동 회의</button>
+        </div>
+        <div id="turn-pills" class="pills" hidden>
+          <button type="button" class="pill active" data-turns="4">4턴</button>
+          <button type="button" class="pill" data-turns="6">6턴</button>
+          <button type="button" class="pill" data-turns="8">8턴</button>
+        </div>
+      </div>
+      <p id="mode-hint" class="hint mode-hint"></p>
+
+      <form id="room-form" class="composer">
+        <textarea id="room-input" rows="2" placeholder="피클 AI에게 한 번 물어보기" aria-label="메시지"></textarea>
+        <button type="submit" class="primary send">보내기</button>
+      </form>
+      <p id="room-wait" class="wait" hidden><span class="dot"></span>다음 답변을 기다려요</p>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</body>
+</html>
