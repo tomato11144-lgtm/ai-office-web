@@ -9,7 +9,7 @@
  * 비밀값은 Render 대시보드의 환경변수에만 둡니다.
  */
 window.APP_CONFIG = {
-  GOOGLE_CLIENT_ID: "",
-  RELAY_BASE_URL: "https://ai-office-relay.onrender.com",
+  GOOGLE_CLIENT_ID: "248225100785-dp00m5reipli307q03ifki8q1qt82dg8.apps.googleusercontent.com",
+  RELAY_BASE_URL: "https://ai-office-relay-lz8w.onrender.com",
   DEFAULT_MEETING_TURNS: 4
 };
