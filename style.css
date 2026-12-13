@@ -224,6 +224,7 @@ code {
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .ghost.small { padding: 5px 9px; font-size: 12px; }
@@ -404,8 +405,16 @@ code {
   flex: 0 0 auto;
 }
 
+.status {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .status.waiting { color: #96760a; font-weight: 700; }
-.room-actions { display: flex; gap: 6px; }
+.room-actions { display: flex; gap: 6px; flex: 0 0 auto; }
 
 .chat {
   flex: 1 1 auto;

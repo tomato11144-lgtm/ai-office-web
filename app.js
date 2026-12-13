@@ -530,8 +530,9 @@
       feedItems = Array.isArray(data.items) ? data.items : [];
       renderChat();
       var pendingCount = feedItems.filter(function (item) { return item.status === 'pending'; }).length;
-      roomStatus.textContent = (pendingCount ? '다음 답변을 기다려요 · ' : '')
-        + '동기화 ' + nowLabel() + ' · 대화 ' + feedItems.length + '건';
+      roomStatus.textContent = pendingCount
+        ? '대기 ' + pendingCount + '건 · 다음 답변을 기다려요'
+        : '동기화 ' + nowLabel() + ' · 대화 ' + feedItems.length + '건';
       roomStatus.classList.toggle('waiting', pendingCount > 0);
       roomWait.hidden = pendingCount === 0;
     }).catch(function (error) {
